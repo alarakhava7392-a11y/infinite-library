@@ -1,0 +1,528 @@
+:root {
+  --ink-ivory: #f7efe1;
+  --ink-warm: #e6d5bc;
+  --ink-muted: #c2ab8c;
+  --gold-bright: #e7bc72;
+  --gold-soft: rgba(231, 188, 114, 0.42);
+  --gold-glow: rgba(231, 188, 114, 0.24);
+  --emerald-ok: #9be0b8;
+  --amber-warn: #f4c37e;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Multi-layered atmospheric halo so text floats legibly in 3D space with ZERO box/modal */
+  --air-shadow-strong:
+    0 2px 10px rgba(7, 5, 4, 0.98),
+    0 4px 26px rgba(7, 5, 4, 0.95),
+    0 0 44px rgba(7, 5, 4, 0.92),
+    0 0 18px rgba(231, 188, 114, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0c0907;
+  color: var(--ink-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#spiral-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* Subtle top corner spatial whispers */
+.spatial-hud {
+  position: fixed;
+  top: 22px;
+  left: 28px;
+  right: 28px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  text-shadow: var(--air-shadow-strong);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-crest {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  line-height: 1;
+  color: var(--gold-bright);
+}
+
+.hud-title {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-ivory);
+}
+
+.hud-subtitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-top: 2px;
+}
+
+.hud-member {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-warm);
+  text-align: right;
+  transition: opacity 0.4s ease;
+}
+
+.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Scene layer visibility transitions */
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+}
+
+.scene-layer.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ==========================================================================
+   SCENE 1: Meja Resepsionis (Login Akun Perpustakaan Virtual)
+   ========================================================================== */
+.reception-layer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 20px 44px;
+}
+
+.reception-float {
+  pointer-events: auto;
+  width: min(580px, 100%);
+  text-align: center;
+  text-shadow: var(--air-shadow-strong);
+  animation: gentleFloat 5.6s ease-in-out infinite;
+}
+
+.air-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-shadow: var(--air-shadow-strong);
+}
+
+.reception-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink-ivory);
+}
+
+.reception-caption {
+  margin: 0 auto 18px;
+  max-width: 470px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-warm);
+}
+
+.dummy-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dummy-chip {
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(20, 14, 10, 0.42);
+  color: var(--ink-ivory);
+  border: 1px solid rgba(231, 188, 114, 0.34);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.dummy-chip:hover,
+.dummy-chip:focus-visible {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.reception-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.reception-inputs {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+}
+
+.reception-inputs input,
+.floating-search-form input {
+  width: 100%;
+  background: rgba(15, 11, 8, 0.52);
+  color: var(--ink-ivory);
+  border: none;
+  border-bottom: 1.5px solid rgba(231, 188, 114, 0.55);
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.reception-inputs input:nth-child(2) {
+  max-width: 185px;
+}
+
+.reception-inputs input::placeholder,
+.floating-search-form input::placeholder {
+  color: rgba(230, 213, 188, 0.62);
+}
+
+.reception-inputs input:focus,
+.floating-search-form input:focus {
+  border-bottom-color: var(--gold-bright);
+  box-shadow: 0 8px 22px -10px var(--gold-glow);
+}
+
+.air-feedback {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: var(--amber-warn);
+}
+
+/* ==========================================================================
+   SCENE 2: Tengah Spiral Library — Floating Search Form di Bagian Bawah
+   ========================================================================== */
+.center-search-layer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 20px 34px;
+}
+
+.floating-search-rig {
+  pointer-events: auto;
+  width: min(650px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: gentleFloat 4.8s ease-in-out infinite;
+}
+
+.air-search-feedback {
+  margin: 0;
+  min-height: 20px;
+  font-size: 0.86rem;
+  color: var(--amber-warn);
+  text-align: center;
+  text-shadow: var(--air-shadow-strong);
+}
+
+.air-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.air-suggestion-whisper {
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  color: var(--ink-warm);
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-shadow: var(--air-shadow-strong);
+  transition: color 0.22s ease, transform 0.22s ease;
+}
+
+.air-suggestion-whisper:hover,
+.air-suggestion-whisper:focus-visible {
+  color: var(--gold-bright);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.floating-search-form {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   SCENE 3 & SCENE 4: Tulisan Melayang di Udara (ZERO POP-UP / ZERO CARD BOX)
+   ========================================================================== */
+.air-anchor-layer {
+  overflow: hidden;
+}
+
+.air-floating-typography {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(440px, calc(100vw - 40px));
+  /* Strictly NO background card, NO modal box, NO border frame */
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  pointer-events: auto;
+  text-shadow: var(--air-shadow-strong);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.air-book-heading {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.3vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ink-ivory);
+  text-shadow: var(--air-shadow-strong);
+}
+
+.air-book-author {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-style: italic;
+  color: var(--gold-bright);
+  text-shadow: var(--air-shadow-strong);
+}
+
+.air-book-body {
+  margin: 0 0 14px;
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: var(--ink-ivory);
+  text-shadow: var(--air-shadow-strong);
+}
+
+.air-book-availability {
+  margin: 0 0 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--emerald-ok);
+  text-shadow: var(--air-shadow-strong);
+}
+
+/* Staggered air reveal when arriving at a section or handover desk */
+.scene-layer.is-active .stagger-1 { animation: airWordRise 0.55s 0.04s both ease-out; }
+.scene-layer.is-active .stagger-2 { animation: airWordRise 0.6s 0.11s both ease-out; }
+.scene-layer.is-active .stagger-3 { animation: airWordRise 0.6s 0.18s both ease-out; }
+.scene-layer.is-active .stagger-4 { animation: airWordRise 0.65s 0.25s both ease-out; }
+.scene-layer.is-active .stagger-5 { animation: airWordRise 0.65s 0.32s both ease-out; }
+.scene-layer.is-active .stagger-6 { animation: airWordRise 0.65s 0.39s both ease-out; }
+
+.air-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.air-actions-dual {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Luminous Diegetic Buttons */
+.air-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.air-btn-primary {
+  background: linear-gradient(135deg, #e7bc72 0%, #c69244 100%);
+  color: #160f0a;
+  border: 1px solid #f4d599;
+  box-shadow: 0 6px 24px rgba(198, 146, 68, 0.36);
+  text-shadow: none;
+}
+
+.air-btn-primary:hover,
+.air-btn-primary:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(231, 188, 114, 0.52);
+  outline: none;
+}
+
+.air-btn-ghost {
+  background: rgba(16, 11, 8, 0.38);
+  color: var(--ink-ivory);
+  border: 1px solid rgba(231, 188, 114, 0.62);
+  text-shadow: var(--air-shadow-strong);
+}
+
+.air-btn-ghost:hover,
+.air-btn-ghost:focus-visible {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.air-whisper-link {
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  text-shadow: var(--air-shadow-strong);
+  transition: color 0.2s ease;
+}
+
+.air-whisper-link:hover,
+.air-whisper-link:focus-visible {
+  color: var(--gold-bright);
+  outline: none;
+}
+
+.webgl-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0c0907;
+  color: var(--ink-ivory);
+  text-align: center;
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes airWordRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 720px) {
+  .spatial-hud {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .reception-inputs {
+    flex-direction: column;
+  }
+
+  .reception-inputs input:nth-child(2) {
+    max-width: none;
+  }
+
+  .floating-search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .air-floating-typography {
+    text-align: center;
+    transform-origin: center top;
+  }
+
+  .air-actions,
+  .air-actions-dual {
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reception-float,
+  .floating-search-rig {
+    animation: none;
+  }
+}

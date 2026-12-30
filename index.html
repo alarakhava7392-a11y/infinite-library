@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Infinite Spiral Library — Perpustakaan Spiral Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="spiral-canvas" aria-label="Ruang 3D Infinite Spiral Library"></canvas>
+
+  <!-- Subtle spatial corner whispers (no navbar box) -->
+  <header class="spatial-hud" aria-live="polite">
+    <div class="hud-brand">
+      <span class="hud-crest">∞</span>
+      <div>
+        <div class="hud-title">Infinite Spiral Library</div>
+        <div id="hud-scene-label" class="hud-subtitle">Meja Resepsionis</div>
+      </div>
+    </div>
+    <div id="hud-member-whisper" class="hud-member is-hidden"></div>
+  </header>
+
+  <!-- SCENE 1: Meja Resepsionis — Login Akun Perpustakaan Virtual -->
+  <section
+    id="scene-reception"
+    class="scene-layer reception-layer is-active"
+    aria-labelledby="reception-heading"
+  >
+    <div class="reception-float">
+      <p class="air-eyebrow">MEJA RESEPSIONIS · REGISTRASI KUNJUNGAN</p>
+      <h1 id="reception-heading" class="reception-title">Akun Perpustakaan Virtual</h1>
+      <p class="reception-caption">
+        Masuk dengan kartu anggota virtual atau pilih akun dummy untuk melayang menuju pusat menara buku tanpa ujung.
+      </p>
+
+      <div id="dummy-account-list" class="dummy-accounts" role="group" aria-label="Pilihan akun dummy"></div>
+
+      <form id="reception-login-form" class="reception-form" novalidate>
+        <div class="reception-inputs">
+          <input
+            id="input-member-name"
+            name="memberName"
+            type="text"
+            autocomplete="off"
+            maxlength="48"
+            placeholder="Nama peminjam (mis. Aria Pradipta)"
+            aria-label="Nama peminjam akun virtual"
+            required
+          />
+          <input
+            id="input-member-id"
+            name="memberId"
+            type="text"
+            autocomplete="off"
+            maxlength="20"
+            placeholder="ID Kartu (opsional)"
+            aria-label="Nomor kartu anggota virtual"
+          />
+        </div>
+        <button id="btn-login-submit" type="submit" class="air-btn air-btn-primary">
+          Masuk Perpustakaan
+        </button>
+      </form>
+      <p id="reception-feedback" class="air-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- SCENE 2: Tengah Library — Floating Search Form di Bagian Bawah -->
+  <section
+    id="scene-center-search"
+    class="scene-layer center-search-layer"
+    aria-label="Pencarian buku di tengah perpustakaan spiral"
+  >
+    <div class="floating-search-rig">
+      <p id="search-air-feedback" class="air-search-feedback" role="status" aria-live="polite"></p>
+
+      <div id="search-suggestions" class="air-suggestions" aria-label="Saran judul buku"></div>
+
+      <form id="floating-search-form" class="floating-search-form" novalidate>
+        <input
+          id="input-book-search"
+          name="bookQuery"
+          type="search"
+          autocomplete="off"
+          placeholder="Cari judul buku yang ingin dipinjam (mis. Bumi Manusia, Cosmos, Piranesi)..."
+          aria-label="Cari nama buku di perpustakaan spiral"
+        />
+        <button id="btn-search-book" type="submit" class="air-btn air-btn-primary">
+          Cari Buku
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SCENE 3: Section Buku — Tulisan Informasi Melayang di Udara (TANPA POP-UP / MODAL) -->
+  <section
+    id="scene-book-air"
+    class="scene-layer air-anchor-layer"
+    aria-live="polite"
+  >
+    <div id="air-book-info" class="air-floating-typography">
+      <p id="air-book-section" class="air-eyebrow stagger-1"></p>
+      <h2 id="air-book-title" class="air-book-heading stagger-2"></h2>
+      <p id="air-book-meta" class="air-book-author stagger-3"></p>
+      <p id="air-book-synopsis" class="air-book-body stagger-4"></p>
+      <p id="air-book-status" class="air-book-availability stagger-5"></p>
+
+      <div class="air-actions stagger-6">
+        <button id="btn-borrow-book" type="button" class="air-btn air-btn-primary">
+          Pinjam Buku
+        </button>
+        <button id="btn-back-to-center" type="button" class="air-whisper-link">
+          ← Cari buku lain di tengah library
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: Meja Pemberian Buku Pinjaman — 2 Tombol ("Pinjam Buku Lagi" & "Selesai") -->
+  <section
+    id="scene-loan-desk"
+    class="scene-layer air-anchor-layer"
+    aria-live="polite"
+  >
+    <div id="air-loan-info" class="air-floating-typography">
+      <p class="air-eyebrow stagger-1">MEJA PEMBERIAN BUKU PINJAMAN</p>
+      <h2 id="air-loan-title" class="air-book-heading stagger-2"></h2>
+      <p id="air-loan-borrower" class="air-book-author stagger-3"></p>
+      <p id="air-loan-due" class="air-book-body stagger-4"></p>
+      <p id="air-loan-summary" class="air-book-availability stagger-5"></p>
+
+      <div class="air-actions air-actions-dual stagger-6">
+        <button id="btn-borrow-more" type="button" class="air-btn air-btn-primary">
+          Pinjam Buku Lagi
+        </button>
+        <button id="btn-finish-loan" type="button" class="air-btn air-btn-ghost">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diagnostic fallback only if WebGL or Three.js fails to load -->
+  <div id="webgl-fallback" class="webgl-fallback is-hidden" role="alert"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
